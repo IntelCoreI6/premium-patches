@@ -16,8 +16,7 @@ Prebuilt downloads are attached to the [v1.2.0 release](https://github.com/Intel
 
 - `patches-1.2.0.mpp` — Morphe patch bundle for all three apps
 - `Google_Health_5.14.1_1104154608_ask_coach_unlocked.zip` — patched Health base APK and required split APKs
-- `Pro_Launcher_v2.4.6_279_autopro.apk` — already patched and signed Pro Launcher v2.4.6 build
-- `Material_Capsule_20.8_208_autopro.apk` — already patched and signed Material Capsule 20.8 build
+The previously released Pro Launcher and Material Capsule APK assets remain available from the [v1.1.0 release](https://github.com/IntelCoreI6/premium-patches/releases/tag/v1.1.0).
 
 ## Patches
 
