@@ -3,6 +3,33 @@
   "version": "1.1.0",
   "patches": [
     {
+      "name": "Ask Coach: allow trackerless chat",
+      "description": "Removes the paired Fitbit/Google-device capability gate from Ask Coach.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.fitbit.FitbitMobile",
+          "name": "Health",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#00AEEF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "5.14.1.health-mobile-1104154608-1038138226",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Auto-unlock Pro features",
       "description": "Automatically enables all Pro features and bypasses the Play license-check paywall. For private owner-testing builds only.",
       "default": true,

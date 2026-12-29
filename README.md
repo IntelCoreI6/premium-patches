@@ -4,6 +4,7 @@ Morphe patches for private owner-testing builds of:
 
 - **Material Capsule 20.8** — package `com.pryshedko.mtisland`, version code 208
 - **Pro Launcher v2.4.6** — package `app.prolauncher`, version code 279
+- **Google Health 5.14.1** — package `com.fitbit.FitbitMobile`, version code 1104154608
 
 The project is based on [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template) and is not affiliated with Morphe or either app's developer.
 
@@ -29,6 +30,14 @@ Makes Material Capsule's Pro entitlement readers report an active entitlement:
 
 No Play purchase, product key, authentication button, or extra UI is needed. The patch does not change the Play Billing implementation or any other app behavior.
 
+### Google Health — Allow trackerless Ask Coach chat
+
+The Health 5.14.1 AI Coach eligibility flow combines six server capabilities. The patch changes only the fallback that reports `Ineligible` (`Lvgb`) to `Available` (`Lvfz`) when the local account/country/app-access gate fails. This removes the paired Fitbit/Google-device requirement from the local chat gate.
+
+The consent-needed state (`Lvga`), physical-location safety state (`Lvgc`), Premium status, subscription purchase logic, and Premium waitlist/paywall flows are not modified. Google AI Pro, supported account access, consent, and server-side eligibility are still required.
+
+The fingerprint is anchored to the obfuscated `Lvgd.invokeSuspend` method and its `Lvgb` static state field. It was validated against Health 5.14.1 version code 1104154608.
+
 ### Pro Launcher — Auto-unlock Pro membership
 
 RevenueCat's responses are mapped into an immutable `app.prolauncher.data.SubscriberInfo` object, and every premium feature gate in Pro Launcher 2.4.6 reads its `isPro()` getter. The patch makes that getter return `true` immediately:
@@ -47,8 +56,9 @@ The supplied v2.4.6 download is the base module of a split install: its manifest
 | --- | --- | --- | --- | --- |
 | Material Capsule | `com.pryshedko.mtisland` | 20.8 (208) | Base APK | 12 (API 32) |
 | Pro Launcher | `app.prolauncher` | v2.4.6 (279) | Base APK | 12 (API 32) |
+| Google Health | `com.fitbit.FitbitMobile` | 5.14.1 (1104154608) | Base APK / split set | 12 (API 32) |
 
-Both compatibility declarations use `version = null`, so Morphe will offer the relevant patch for new builds of the same package. The fingerprints have been verified against the versions above. They use code structure and stable entitlement symbols rather than a whole-method hash. If a future build changes the matched structure, the patch fails while resolving its fingerprint instead of silently patching an unrelated method.
+The existing Material Capsule and Pro Launcher compatibility declarations use `version = null`; Google Health is pinned to the verified 5.14.1 build. The Health fingerprint should be re-verified before widening that target. The fingerprints have been verified against the versions above. They use code structure and stable entitlement symbols rather than a whole-method hash. If a future build changes the matched structure, the patch fails while resolving its fingerprint instead of silently patching an unrelated method.
 
 Material Capsule's obfuscated entitlement reader and Flow mapper are matched by coroutine strings, field access, and call order. Pro Launcher's getter is matched by its non-static zero-argument boolean signature, its `this` boolean-field read followed by return, and a class-level guard for the `SubscriberInfo` shape and non-obfuscated `isPro` symbol. Re-check these anchors when testing a major new build.
 
@@ -70,13 +80,14 @@ Run `buildAndroid` **last** so the resulting `.mpp` is the Android bundle and no
 2. Patch the original base APK and select the patch compatible with its package:
    - **Auto-unlock Pro features** for Material Capsule
    - **Auto-unlock Pro membership** for Pro Launcher
+   - **Ask Coach: allow trackerless chat** for Google Health
 3. Install the patched APK. Android requires uninstalling the Play-signed copy first because the signing key changes. Back up app data first if needed.
 
 Alternatively, install the already patched APK for either app from the v1.1.0 release.
 
 ## Validation
 
-Both patches were resolved with the Morphe Desktop CLI using `--validate` and verified with `--verify-with-sdk=...`, and the final `.mpp` archive contains `classes.dex`. For Pro Launcher v2.4.6, the CLI reported a single applied patch, DEX/SDK verification passed, and the rebuilt `classes.dex` contains the modified `SubscriberInfo.isPro()` method. Decoding the patched APK confirms the method now begins with `const/4 v0, 0x1` followed by `return v0`.
+All three patches were resolved with the Morphe Desktop CLI using `--validate` and verified with `--verify-with-sdk=...`, and the final `.mpp` archive contains `classes.dex`. For Google Health 5.14.1, the CLI reported one applied patch, DEX/SDK verification passed, and static decoding confirms the `Lvgd` fallback now emits `Lvfz` (`Available`) instead of `Lvgb` (`Ineligible`). Consent (`Lvga`) and location safety (`Lvgc`) branches remain present. For Pro Launcher v2.4.6, the rebuilt `classes.dex` contains the modified `SubscriberInfo.isPro()` method. Decoding the patched APK confirms that method now begins with `const/4 v0, 0x1` followed by `return v0`.
 
 The patched Pro Launcher APK installs on an Android 15 x86_64 emulator after the split metadata cleanup and launches without an app crash. A runtime probe run through ART against the installed package constructs the default `SubscriberInfo` (whose stored flag is `false`) and calls `isPro()`: the unpatched control reports `PROBE isPro=false`, while the patched APK reports `PROBE isPro=true`. This confirms the injected getter executes correctly on Android, not only in static DEX verification.
 
