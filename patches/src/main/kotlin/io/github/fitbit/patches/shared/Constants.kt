@@ -14,6 +14,7 @@ object Constants {
             AppTarget(
                 // The fingerprint was verified against Health 5.14.1.
                 version = "5.14.1.health-mobile-1104154608-1038138226",
+                minSdk = 32,
             ),
         ),
     )

@@ -12,7 +12,7 @@ Repository: <https://github.com/IntelCoreI6/premium-patches>
 
 ## Downloads
 
-Prebuilt downloads are attached to the [v1.2.0 release](https://github.com/IntelCoreI6/premium-patches/releases/tag/v1.2.0):
+Prebuilt downloads are attached to the [v1.2.1 release](https://github.com/IntelCoreI6/premium-patches/releases/tag/v1.2.1):
 
 - `patches-1.2.0.mpp` — Morphe patch bundle for all three apps
 - `Google_Health_5.14.1_1104154608_ask_coach_unlocked.zip` — patched Health base APK and required split APKs
@@ -72,7 +72,7 @@ $env:ANDROID_HOME = 'C:\path\to\Android\Sdk'
 .\gradlew.bat buildAndroid
 ```
 
-Run `buildAndroid` **last** so the resulting `.mpp` is the Android bundle and not the JVM-only artifact produced during the patch-list step. The bundle is written to `patches/build/libs/patches-1.2.0.mpp` and must contain `classes.dex` at its root.
+This repository uses Morphe patcher `2.9.2`, matching the current Morphe patches template. Run `buildAndroid` **last** so the resulting `.mpp` is the Android bundle and not the JVM-only artifact produced during the patch-list step. The bundle is written to `patches/build/libs/patches-1.2.0.mpp` and must contain `classes.dex` at its root.
 
 ## Apply and install
 
@@ -83,7 +83,7 @@ Run `buildAndroid` **last** so the resulting `.mpp` is the Android bundle and no
    - **Ask Coach: allow trackerless chat** for Google Health
 3. Install the patched APK. Android requires uninstalling the Play-signed copy first because the signing key changes. Back up app data first if needed.
 
-Alternatively, download the patched APK assets from the v1.2.0 release. Google Health is distributed as a split set; install all four APKs together.
+Alternatively, download the patched APK assets from the v1.2.1 release. Google Health is distributed as a split set; install all four APKs together.
 
 ## Validation
 
