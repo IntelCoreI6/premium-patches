@@ -1,5 +1,6 @@
 package io.github.fitbit.patches
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstructions
 import app.morphe.patcher.patch.patch
@@ -16,7 +17,7 @@ import io.github.fitbit.patches.shared.Constants.COMPATIBILITY_HEALTH
 @Suppress("unused")
 val unlockAskCoachPatch = patch(
     name = "Ask Coach: allow trackerless chat",
-    description = "Removes the paired Fitbit/Google-device capability gate from Ask Coach and enables the four-tab Coach entry point.",
+    description = "Removes the paired Fitbit/Google-device capability gate from Ask Coach, enables gen_ai_four_tab_app_access, and enables the top-nav/four-tab Coach scaffold.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_HEALTH)
@@ -64,6 +65,18 @@ val unlockAskCoachPatch = patch(
                 const/4 p2, 0x1
                 iput-boolean p2, p0, Lvlf;->b:Z
                 :keep_capability_value
+            """,
+        )
+
+        // The top-nav/four-tab home and Coach popup are only built when the
+        // scaffold state has isTopNavBarEnabled=true and isCoachV2Enabled=false.
+        // Both are passed as the p6/p7 booleans; force that exact combination.
+        val scaffoldMethod = HomeScaffoldStateFingerprint.match().method
+        scaffoldMethod.addInstructions(
+            0,
+            """
+                const/4 p6, 0x1
+                const/4 p7, 0x0
             """,
         )
     }

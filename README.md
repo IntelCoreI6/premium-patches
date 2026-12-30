@@ -12,7 +12,7 @@ Repository: <https://github.com/IntelCoreI6/premium-patches>
 
 ## Downloads
 
-Prebuilt downloads are attached to the [v1.2.3 release](https://github.com/IntelCoreI6/premium-patches/releases/tag/v1.2.3):
+Prebuilt downloads are attached to the [v1.2.4 release](https://github.com/IntelCoreI6/premium-patches/releases/tag/v1.2.4):
 
 - `patches-1.2.0.mpp` — Morphe patch bundle for all three apps
 - `Google_Health_5.14.1_1104154608_ask_coach_unlocked.zip` — patched Health base APK and required split APKs
@@ -34,7 +34,7 @@ No Play purchase, product key, authentication button, or extra UI is needed. The
 
 The Health 5.14.1 AI Coach eligibility flow combines six server capabilities. The patch removes the three failing branches that returned the `Ineligible` (`Lvgb`) state for the local account/country/app-access gate, so those failed device checks fall through to the existing consent and location-safety logic. The flow still emits only valid `Lvgc`, `Lvfz`, or `Lvga` states, which avoids the `vlf cannot be cast to txj` crash in the downstream Coach flow.
 
-It also overrides only the `gen_ai_four_tab_app_access` capability value to `true` at the `Lvlf` capability data constructor, without changing consent, location, or other capability values. The visible home tab layout still depends on the account's server-provided home configuration.
+It also overrides only the `gen_ai_four_tab_app_access` capability value to `true` at the `Lvlf` capability data constructor. The home-scaffold state constructor (`Lakot`) is also forced to `isTopNavBarEnabled=true` and `isCoachV2Enabled=false`, which is the state required for the app to build the top-nav/four-tab layout and its Coach popup/Ask Coach entry. Consent, location, and other capability values remain unchanged.
 
 The consent-needed state (`Lvga`), physical-location safety state (`Lvgc`), Premium status, subscription purchase logic, and Premium waitlist/paywall flows are not modified. Google AI Pro, supported account access, consent, and server-side eligibility are still required.
 
@@ -85,11 +85,11 @@ This repository uses Morphe patcher `2.9.2`, matching the current Morphe patches
    - **Ask Coach: allow trackerless chat** for Google Health
 3. Install the patched APK. Android requires uninstalling the Play-signed copy first because the signing key changes. Back up app data first if needed.
 
-Alternatively, download the patched APK assets from the v1.2.3 release. Google Health is distributed as a split set; install all four APKs together.
+Alternatively, download the patched APK assets from the v1.2.4 release. Google Health is distributed as a split set; install all four APKs together.
 
 ## Validation
 
-All three patches were resolved with the Morphe Desktop CLI using `--validate` and verified with `--verify-with-sdk=...`, and the final `.mpp` archive contains `classes.dex`. For Google Health 5.14.1, the CLI reported one applied patch, DEX/SDK verification passed, and static decoding confirms the three `Lvgd` account/country/app-access branches are `nop` instructions. The remaining capability branches still emit `Lvgc` (location safety), `Lvfz` (available), or `Lvga` (consent needed); `Lvgb` is unreachable. Static decoding also confirms the `Lvlf` constructor forces only `gen_ai_four_tab_app_access` to true. For Pro Launcher v2.4.6, the rebuilt `classes.dex` contains the modified `SubscriberInfo.isPro()` method. Decoding the patched APK confirms that method now begins with `const/4 v0, 0x1` followed by `return v0`.
+All three patches were resolved with the Morphe Desktop CLI using `--validate` and verified with `--verify-with-sdk=...`, and the final `.mpp` archive contains `classes.dex`. For Google Health 5.14.1, the CLI reported one applied patch, DEX/SDK verification passed, and static decoding confirms the three `Lvgd` account/country/app-access branches are `nop` instructions. The remaining capability branches still emit `Lvgc` (location safety), `Lvfz` (available), or `Lvga` (consent needed); `Lvgb` is unreachable. Static decoding also confirms the `Lvlf` constructor forces only `gen_ai_four_tab_app_access` to true and the `Lakot` constructor forces the top-nav/Coach scaffold state. For Pro Launcher v2.4.6, the rebuilt `classes.dex` contains the modified `SubscriberInfo.isPro()` method. Decoding the patched APK confirms that method now begins with `const/4 v0, 0x1` followed by `return v0`.
 
 The patched Pro Launcher APK installs on an Android 15 x86_64 emulator after the split metadata cleanup and launches without an app crash. A runtime probe run through ART against the installed package constructs the default `SubscriberInfo` (whose stored flag is `false`) and calls `isPro()`: the unpatched control reports `PROBE isPro=false`, while the patched APK reports `PROBE isPro=true`. This confirms the injected getter executes correctly on Android, not only in static DEX verification.
 
